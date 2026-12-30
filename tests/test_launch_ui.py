@@ -56,7 +56,10 @@ class GuidedLaunchTests(unittest.TestCase):
                 page.set_content(f'<form id="spawn_form">{html}<button type="submit">Start</button></form>')
                 start = page.locator('[type=submit]')
                 self.assertTrue(start.is_disabled())
-                page.locator('[data-action=profile]').nth(1).click()
+                profile = page.locator('[data-action=profile]').nth(1)
+                self.assertEqual(profile.locator('.gpu-title').text_content(), 'A100 40 GB VRAM')
+                self.assertNotIn('node', profile.inner_text().lower())
+                profile.click()
                 self.assertEqual(page.locator('.chat-link').count(), 1)
                 self.assertIn('users=person%40example.org', page.locator('.chat-link').get_attribute('href'))
                 if stale:

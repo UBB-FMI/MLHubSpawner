@@ -55,7 +55,7 @@
 }
 .mlhub-shell .profile-choice {
   display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) auto 17px;
+  grid-template-columns: 46px minmax(0, 1fr) 17px;
   gap: 4px 16px;
   align-items: baseline;
   padding: 13px 15px;
@@ -83,6 +83,12 @@
   width: 28px;
   height: 28px;
 }
+.mlhub-shell .gpu-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
 .mlhub-shell .gpu-model,
 .mlhub-shell .gpu-vram {
   font-size: 22px;
@@ -92,7 +98,6 @@
 .mlhub-shell .gpu-vram {
   color: var(--teal);
   white-space: nowrap;
-  justify-self: end;
 }
 .mlhub-shell .gpu-vram small {
   font-size: 14px;
@@ -106,13 +111,8 @@
   color: var(--muted);
   font-size: 13px;
 }
-.mlhub-shell .profile-count {
-  font-size: 13px;
-  color: var(--muted);
-  justify-self: end;
-}
 .mlhub-shell .profile-choice > svg {
-  grid-column: 4;
+  grid-column: -2;
   grid-row: 1/3;
   align-self: center;
   color: var(--muted);
@@ -332,7 +332,7 @@
     padding: 16px;
   }
   .mlhub-shell .profile-choice {
-    grid-template-columns: 36px minmax(0, 1fr) auto 16px;
+    grid-template-columns: 36px minmax(0, 1fr) 16px;
     gap: 5px 10px;
     padding: 12px;
   }
@@ -349,7 +349,6 @@
     font-size: 19px;
   }
   .mlhub-shell .profile-spec,
-  .mlhub-shell .profile-count,
   .mlhub-shell .gpu-vram small {
     font-size: 12px;
   }
@@ -495,28 +494,16 @@
     font-size: 13px;
   }
   .mlhub-shell .profile-choice {
-    grid-template-columns: minmax(0, 1fr) auto 16px;
+    grid-template-columns: minmax(0, 1fr) 16px;
     gap: 5px 8px;
     padding: 11px;
   }
   .mlhub-shell .profile-choice .profile-icon {
     display: none;
   }
-  .mlhub-shell .profile-choice > svg {
-    grid-column: 3;
-  }
   .mlhub-shell .gpu-model,
   .mlhub-shell .gpu-vram {
     font-size: 17px;
-  }
-  .mlhub-shell .profile-spec {
-    grid-column: 1/3;
-    grid-row: 2;
-    padding-right: 52px;
-  }
-  .mlhub-shell .profile-count {
-    grid-column: 2;
-    grid-row: 2;
   }
   .mlhub-shell .node-entry .icon {
     width: 26px;
@@ -526,8 +513,7 @@
   }
 }
 @container form (max-width:355px) {
-  .mlhub-shell .profile-spec,
-  .mlhub-shell .profile-count {
+  .mlhub-shell .profile-spec {
     font-size: 11px;
   }
   .mlhub-shell .profile-choice {

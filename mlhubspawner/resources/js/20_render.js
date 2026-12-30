@@ -289,15 +289,16 @@ function renderProfiles() {
   if (!machines.length) return '<p>No machine profiles are available for your account.</p>';
   const profiles = machines.map((machine, index) => {
     const gpu = gpuProfile(machine);
-    const count = getMachineInstances(machine).filter((node) => !unavailableReason(machine, node)).length;
+    const capacityLabel = gpu.capacity
+      ? `<span class="gpu-vram">${escapeHtml(gpu.capacity)} <small>VRAM</small></span>`
+      : '';
     return button(
       'profile',
       `
       <span class="profile-icon">${icon('microchip')}</span>
-      <span class="gpu-model">${escapeHtml(gpu.model)}</span>
-      <span class="gpu-vram">${gpu.capacity ? escapeHtml(gpu.capacity) + ' <small>VRAM</small>' : ''}</span>
+      <span class="gpu-title"><span class="gpu-model">${escapeHtml(gpu.model)}</span> ${capacityLabel}</span>
       <span class="profile-spec"><span>${machine.cpu_cores ? escapeHtml(machine.cpu_cores) + ' CPU cores' : escapeHtml(getMachineCpuText(machine))}</span><span>${escapeHtml(getMachineRamText(machine))} RAM</span></span>
-      <span class="profile-count">${count} ${count === 1 ? 'node' : 'nodes'}</span>${icon('chevron-right')}`,
+      ${icon('chevron-right')}`,
       'profile-choice',
       `data-index="${index}" title="${escapeHtml(machine.codename)}"`
     );
