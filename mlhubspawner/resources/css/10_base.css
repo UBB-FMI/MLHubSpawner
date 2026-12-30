@@ -1,293 +1,381 @@
-:root {
-  --mlhub-border: rgba(214, 223, 235, 0.12);
-  --mlhub-text: #eef3f8;
-  --mlhub-muted: #9ba8b9;
-  --mlhub-accent: #ff7a1a;
-  --mlhub-accent-strong: #ff9b57;
-  --mlhub-accent-soft: rgba(255, 122, 26, 0.15);
-  --mlhub-panel: rgba(25, 33, 41, 0.96);
-  --mlhub-panel-soft: rgba(31, 41, 51, 0.94);
-  --mlhub-card: rgba(18, 24, 31, 0.86);
-  --mlhub-card-strong: rgba(24, 32, 40, 0.94);
-  --mlhub-cyan: #4fd1c5;
-  --mlhub-good: #38c172;
-  --mlhub-warn: #f6c445;
-  --mlhub-bad: #f87171;
-  --mlhub-shadow: 0 24px 60px rgba(5, 10, 18, 0.28);
-  --mlhub-radius-xl: 24px;
-  --mlhub-radius-lg: 18px;
-  --mlhub-radius-md: 14px;
+.mlhub-shell {
+  color-scheme: dark;
+  --ink: #f2f6fa;
+  --muted: #a6b6c6;
+  --panel: #19232c;
+  --raised: #23303c;
+  --border: #394652;
+  --track: #3a4651;
+  --accent: #ff974b;
+  --green: #4cdaa1;
+  --teal: #60d7d2;
+  --red: #ff818a;
+  --tint: #ff913c12;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+[data-bs-theme='light'] .mlhub-shell {
+  color-scheme: light;
+  --ink: #1a2934;
+  --muted: #55697b;
+  --panel: #f8fafc;
+  --raised: #e8eff4;
+  --border: #ccd8df;
+  --track: #d8e2eb;
+  --accent: #b94800;
+  --green: #007348;
+  --teal: #007477;
+  --red: #b71e37;
+  --tint: #fff2e4;
 }
 
 .mlhub-shell {
-  width: 100%;
-  max-width: 1260px;
-  margin: 28px auto 36px;
-  box-sizing: border-box;
-  color: var(--mlhub-text);
-}
-
-.mlhub-shell * {
-  box-sizing: border-box;
-}
-
-.mlhub-shell p {
-  margin: 0;
-}
-
-.mlhub-shell a {
-  color: #9dd9ff;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.mlhub-card {
-  padding: 24px;
-  border: 1px solid var(--mlhub-border);
-  border-radius: var(--mlhub-radius-xl);
-  background: linear-gradient(180deg, var(--mlhub-panel-soft), var(--mlhub-panel));
-  box-shadow: var(--mlhub-shadow);
-}
-
-.mlhub-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.9fr);
-  gap: 20px;
-  padding: 28px 30px;
-  border: 1px solid var(--mlhub-border);
-  border-radius: var(--mlhub-radius-xl);
-  background:
-    radial-gradient(circle at top right, rgba(79, 209, 197, 0.18), transparent 34%),
-    radial-gradient(circle at left center, rgba(255, 122, 26, 0.15), transparent 28%),
-    linear-gradient(145deg, rgba(31, 41, 51, 0.98), rgba(20, 27, 34, 0.98));
-  box-shadow: var(--mlhub-shadow);
-}
-
-.mlhub-hero-title {
-  margin: 14px 0 10px;
-  font-size: clamp(32px, 4vw, 52px);
-  line-height: 1.02;
-  letter-spacing: -0.04em;
-}
-
-.mlhub-hero-copy {
-  max-width: 720px;
-  color: #d0d8e3;
-  font-size: 17px;
-  line-height: 1.6;
-}
-
-.mlhub-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 22px;
-}
-
-.mlhub-link-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 15px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--mlhub-text);
+  container: form / inline-size;
   font-size: 14px;
-  text-decoration: none;
-  transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+  line-height: 1.45;
+  --mlhub-muted: var(--muted);
+  --mlhub-text: var(--ink);
+  --mlhub-border: var(--border);
+  --mlhub-accent-soft: var(--tint);
 }
-
-.mlhub-link-pill:hover {
-  transform: translateY(-1px);
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.12);
-  text-decoration: none;
+.mlhub-shell [hidden] {
+  display: none !important;
 }
-
-.mlhub-link-pill.is-strong {
-  background: rgba(255, 122, 26, 0.14);
-  border-color: rgba(255, 148, 71, 0.22);
-  color: #ffe2ce;
-}
-
-.mlhub-link-pill.is-strong strong {
-  font-weight: 800;
-}
-
-.mlhub-support-card {
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px;
-  border-radius: 22px;
-  border: 1px solid rgba(255, 148, 71, 0.24);
-  background:
-    radial-gradient(circle at top left, rgba(255, 255, 255, 0.12), transparent 36%),
-    linear-gradient(145deg, rgba(255, 122, 26, 0.24), rgba(255, 122, 26, 0.12)),
-    rgba(28, 20, 14, 0.88);
-  box-shadow: 0 20px 36px rgba(255, 122, 26, 0.16);
-}
-
-.mlhub-support-kicker {
-  color: #ffd8be;
-  font-size: 12px;
+#spawn_form .mlhub-submit-button {
+  background: #ff8730;
+  color: #1b130c;
+  border-radius: 10px;
+  min-height: 48px;
+  width: 100%;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  padding: 10px 20px;
+}
+#spawn_form .mlhub-submit-button:hover:not(:disabled) {
+  background: #ffa052;
+}
+#spawn_form .mlhub-submit-button:disabled {
+  opacity: 0.45;
 }
 
-.mlhub-support-title {
-  margin: 8px 0 0;
-  font-size: 28px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1.05;
+.mlhub-shell svg.l {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
 }
-
-.mlhub-support-copy {
-  color: #ffe4d4;
-  line-height: 1.6;
-}
-
-.mlhub-support-link {
+.mlhub-shell button,
+.mlhub-shell a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 0 18px;
-  border-radius: 16px;
-  border: 1px solid rgba(191, 77, 0, 0.34);
-  background: linear-gradient(135deg, #ff8d3f, #d95b00);
-  color: #2b1200;
-  font-size: 15px;
-  font-weight: 800;
+  gap: 7px;
+  color: inherit;
+  border: 0;
+  background: none;
   text-decoration: none;
-  box-shadow: 0 18px 34px rgba(25, 9, 0, 0.26);
-  transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+  padding: 0;
+  text-align: inherit;
+  border-radius: 6px;
+  cursor: pointer;
 }
-
-.mlhub-support-link:hover {
-  border-color: rgba(255, 236, 220, 0.24);
-  background: linear-gradient(135deg, #ffbf90, #ff8d3f);
-  color: #3f1700;
-  text-decoration: none;
-  transform: translateY(-1px);
+.mlhub-shell button:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
-
-.mlhub-layout {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 22px;
-  margin-top: 22px;
+.mlhub-shell button:not(:disabled):hover,
+.mlhub-shell a:hover {
+  color: var(--accent);
 }
-
-.mlhub-column {
-  display: grid;
-  gap: 22px;
-  align-content: start;
+.mlhub-shell button:focus-visible,
+.mlhub-shell select:focus-visible,
+.mlhub-shell a:focus-visible,
+.mlhub-shell input:focus-visible,
+.mlhub-shell summary:focus-visible {
+  outline: 2px solid #ff993e;
+  outline-offset: 3px;
 }
-
-.mlhub-card-header {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: flex-start;
-  margin-bottom: 18px;
-}
-
-.mlhub-card-title {
+.mlhub-shell h2,
+.mlhub-shell h3,
+.mlhub-shell p,
+.mlhub-shell label {
   margin: 0;
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+}
+.mlhub-shell .panel {
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  min-width: 0;
+}
+.mlhub-shell .panel > * + * {
+  margin-top: 14px;
+}
+.mlhub-shell .line,
+.mlhub-shell .spread,
+.mlhub-shell .compact,
+.mlhub-shell .action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.mlhub-shell .spread {
+  justify-content: space-between;
+}
+.mlhub-shell .line,
+.mlhub-shell .spread {
+  flex-wrap: wrap;
+}
+.mlhub-shell .compact {
+  gap: 6px;
+}
+.mlhub-shell .dim,
+.mlhub-shell .caption,
+.mlhub-shell small {
+  color: var(--muted);
+}
+.mlhub-shell small,
+.mlhub-shell .caption {
+  font-size: 13px;
 }
 
-.mlhub-card-copy {
-  margin-top: 6px;
-  color: var(--mlhub-muted);
-  line-height: 1.55;
+.mlhub-shell .fine {
+  color: var(--green);
+}
+.mlhub-shell .warm {
+  color: var(--accent);
+}
+.mlhub-shell .bad {
+  color: var(--red);
+}
+.mlhub-shell .teal {
+  color: var(--teal);
 }
 
-.mlhub-card-tag {
+.mlhub-shell .panel h2 {
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 650;
+}
+.mlhub-shell .panel h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mlhub-shell .action {
+  color: var(--muted);
+  font-size: 13px;
+  gap: 6px;
+}
+.mlhub-shell .action svg {
+  width: 15px;
+  height: 15px;
+}
+.mlhub-shell .soft,
+.mlhub-shell .icon {
+  background: var(--raised);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  min-height: 34px;
+  padding: 6px 11px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.mlhub-shell .icon {
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border-color: transparent;
+  color: var(--muted);
+}
+.mlhub-shell .icon:hover {
+  background: var(--raised);
+}
+.mlhub-shell .metric {
+  height: 6px;
+  min-width: 0;
+  background: var(--track);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.mlhub-shell .metric i {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  border-radius: inherit;
+}
+.mlhub-shell .chosen {
+  border-color: var(--accent) !important;
+  background: var(--tint) !important;
+}
+.mlhub-shell .specs {
+  display: flex;
+  gap: 10px 22px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 13px;
+}
+.mlhub-shell .specs span {
   display: inline-flex;
   align-items: center;
-  padding: 7px 10px;
-  border-radius: 999px;
-  background: var(--mlhub-accent-soft);
-  color: #ffd8be;
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
+  gap: 7px;
 }
-
-.health-empty {
-  padding: 18px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--mlhub-muted);
+.mlhub-shell .specs b {
+  color: var(--ink);
+  font-weight: 600;
 }
-
-.mlhub-submit-button {
-  width: 100%;
-  max-width: 1260px;
-  margin: 0 auto 34px;
-  display: block;
-  padding: 18px 24px;
-  border: 0;
-  border-radius: 18px;
-  background: linear-gradient(135deg, var(--mlhub-accent), var(--mlhub-accent-strong));
-  color: #fff8f2;
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  box-shadow: 0 22px 40px rgba(255, 122, 26, 0.28);
-  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+.mlhub-shell .specs svg {
+  width: 16px;
+  height: 16px;
 }
-
-.ssh-gateway-card {
-  margin-top: 22px;
+.mlhub-shell .radio {
+  border-radius: 50%;
+  height: 15px;
+  width: 15px;
+  flex: none;
+  border: 1px solid var(--muted);
+  display: grid;
+  place-items: center;
 }
-
-.ssh-gateway-card .health-empty {
+.mlhub-shell .radio.is {
+  border-color: var(--accent);
+}
+.mlhub-shell .radio.is:before {
+  content: '';
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+}
+.mlhub-shell .launch {
+  padding: 0 3px;
+  gap: 12px;
+  font-size: 14px;
+}
+.mlhub-shell .launch .action {
+  color: var(--ink);
+}
+.mlhub-shell .launch .compact {
+  flex-wrap: wrap;
+}
+.mlhub-shell .launch input {
+  width: 16px;
+  height: 16px;
   margin: 0;
 }
-
-.mlhub-submit-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 28px 50px rgba(255, 122, 26, 0.3);
-  filter: saturate(1.04);
+.mlhub-shell .support-links {
+  display: flex;
+  gap: 15px 26px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
-
-@media (max-width: 980px) {
-  .mlhub-hero,
-  .mlhub-layout {
-    grid-template-columns: 1fr;
-  }
+.mlhub-shell .support-links a {
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 500;
+  min-height: 32px;
 }
-
-@media (max-width: 720px) {
-  .mlhub-shell {
-    margin-top: 18px;
+.mlhub-shell .support-links svg {
+  color: var(--teal);
+  height: 16px;
+  width: 16px;
+}
+.mlhub-shell .support-links a:hover,
+.mlhub-shell .contacts a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mlhub-shell .support-links {
+  font-size: 13px;
+  margin: 0 0 14px;
+}
+.mlhub-shell dialog {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  width: min(620px, 96%);
+  padding: 20px;
+  max-height: 88dvh;
+}
+.mlhub-shell dialog::backdrop {
+  background: #050a10b8;
+}
+.mlhub-shell dialog h3 {
+  font-size: 20px;
+}
+.mlhub-shell dialog code {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.mlhub-shell dialog a {
+  color: var(--teal);
+}
+.mlhub-shell #dialogContent {
+  margin-top: 16px;
+}
+.mlhub-shell #dialogContent > * + * {
+  margin-top: 14px;
+}
+.mlhub-shell #gatewayPassword {
+  background: none;
+  color: var(--ink);
+  border: 0;
+  font: 14px monospace;
+  max-width: 100%;
+}
+.mlhub-shell #dialogContent .compact {
+  max-width: 100%;
+}
+.mlhub-shell #dialogContent .compact input {
+  min-width: 0;
+}
+.mlhub-shell #launchStep > * + * {
+  margin-top: 16px;
+}
+.mlhub-shell #launchStep h2 {
+  overflow-wrap: anywhere;
+}
+.mlhub-shell .launch {
+  margin-top: 14px;
+}
+.mlhub-shell .launch label {
+  font-weight: 500;
+  cursor: pointer;
+}
+.mlhub-shell .launch input {
+  accent-color: var(--accent);
+}
+.mlhub-shell .node-host,
+.mlhub-shell .gpu-model,
+.mlhub-shell .node-id,
+.mlhub-shell .node-tile,
+.mlhub-shell .profile-spec {
+  overflow-wrap: anywhere;
+}
+.mlhub-shell .node-host > span:last-child,
+.mlhub-shell .node-id > div {
+  min-width: 0;
+}
+.mlhub-shell .node-id .node-tile {
+  max-width: 100%;
+}
+@container form (max-width:610px) {
+  .mlhub-shell .launch {
+    gap: 8px;
   }
-
-  .mlhub-hero,
-  .mlhub-card {
-    padding: 20px;
-    border-radius: 20px;
+  .mlhub-shell .specs {
+    font-size: 12px;
+  }
+  .mlhub-shell .panel h2 {
+    font-size: 17px;
   }
 }

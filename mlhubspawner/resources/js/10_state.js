@@ -1,17 +1,17 @@
+// FormBuilder replaces the exact token below before serving the page.
+// prettier-ignore
 var formPayload = {formPayload};
 var machines = formPayload.machines || [];
 var nodeHealth = formPayload.nodeHealth || {};
 var uiContext = formPayload.uiContext || {};
 var nodeHealthHistory = formPayload.nodeHealthHistory || {};
 var sshGatewayContext = uiContext.sshGateway || {};
-var filteredMachinesList = machines;
 var selectedMachineIndex = 0;
-var expandedHealthInstanceId = null;
+var selectedMachineInstanceId = null;
+var selectedHistoryMetricByInstanceId = Object.create(null);
 var preferredSharedAccessRequested = true;
 var userCanRequestExclusive = !!uiContext.canRequestExclusive;
-var selectedMachineInstanceId = null;
-var selectedHistoryMetricByInstanceId = {};
-var sshGatewayPasswordVisible = false;
+var launchStage = 0;
 
 function escapeHtml(value) {
   return String(value === null || value === undefined ? '' : value)
@@ -50,116 +50,25 @@ function formatPercent(value) {
   return Number(value).toFixed(1) + '%';
 }
 
-function getHealthColorFromScore(score) {
-  if (score === null || score === undefined || isNaN(Number(score))) {
-    return '#8d97a6';
-  }
-  var hue = Math.max(0, Math.min(120, (Number(score) / 100) * 120));
-  return 'hsl(' + hue + ', 75%, 45%)';
-}
-
-function getHealthColor(snapshot) {
-  if (!snapshot || snapshot.fitness_score === null || snapshot.fitness_score === undefined || !snapshot.healthy || snapshot.stale) {
-    return '#8d97a6';
-  }
-  return getHealthColorFromScore(snapshot.fitness_score);
-}
-
-function interpolateNumber(startValue, endValue, ratio) {
-  return Math.round(startValue + (endValue - startValue) * ratio);
-}
-
-function getFitnessColorChannels(score) {
-  var red = [248, 113, 113];
-  var orange = [255, 122, 26];
-  var green = [56, 193, 114];
-  var clampedScore;
-  var startColor;
-  var endColor;
-  var ratio;
-
-  if (score === null || score === undefined || isNaN(Number(score))) {
-    return [141, 151, 166];
-  }
-
-  clampedScore = Math.max(0, Math.min(100, Number(score)));
-  if (clampedScore <= 50) {
-    startColor = red;
-    endColor = orange;
-    ratio = clampedScore / 50;
-  } else {
-    startColor = orange;
-    endColor = green;
-    ratio = (clampedScore - 50) / 50;
-  }
-
-  return [
-    interpolateNumber(startColor[0], endColor[0], ratio),
-    interpolateNumber(startColor[1], endColor[1], ratio),
-    interpolateNumber(startColor[2], endColor[2], ratio),
-  ];
-}
-
-function getRgbaString(colorChannels, alpha) {
-  return 'rgba(' + colorChannels[0] + ', ' + colorChannels[1] + ', ' + colorChannels[2] + ', ' + alpha + ')';
-}
-
 function isOfflineSnapshot(snapshot) {
-  return !snapshot || snapshot.stale || !snapshot.healthy || snapshot.fitness_score === null || snapshot.fitness_score === undefined;
-}
-
-function getStatusMeta(snapshot) {
-  if (isOfflineSnapshot(snapshot)) {
-    return { label: 'OFFLINE', className: 'is-stale' };
-  }
-  return { label: 'Healthy', className: 'is-healthy' };
+  return (
+    !snapshot ||
+    snapshot.stale ||
+    !snapshot.healthy ||
+    snapshot.fitness_score === null ||
+    snapshot.fitness_score === undefined
+  );
 }
 
 function getMachineInstances(machine) {
   return Array.isArray(machine && machine.instances) ? machine.instances : [];
 }
 
-function getMachineHealthStats(machine) {
-  var stats = {
-    healthy: 0,
-    stale: 0,
-    issues: 0,
-    noData: 0,
-    bestScore: null,
-    reportingNodes: 0
-  };
-
-  getMachineInstances(machine).forEach(function(machineInstance) {
-    var snapshot = nodeHealth[machineInstance.instance_id];
-    if (!snapshot) {
-      stats.noData += 1;
-      return;
-    }
-
-    if (snapshot.stale) {
-      stats.stale += 1;
-    } else if (!snapshot.healthy) {
-      stats.issues += 1;
-    } else {
-      stats.healthy += 1;
-    }
-
-    if (snapshot.fitness_score !== null && snapshot.fitness_score !== undefined) {
-      stats.reportingNodes += 1;
-      if (stats.bestScore === null || Number(snapshot.fitness_score) > stats.bestScore) {
-        stats.bestScore = Number(snapshot.fitness_score);
-      }
-    }
-  });
-
-  return stats;
-}
-
 function getMachineGpuText(machine) {
   if (!Array.isArray(machine.gpu) || machine.gpu.length === 0) {
     return 'Unavailable';
   }
-  return machine.gpu.join(', ');
+  return machine.gpu.join(', ').replace(/(\d)(Gi?B)\b/gi, '$1 $2');
 }
 
 function getMachineCpuText(machine) {
@@ -195,7 +104,7 @@ function getSharedAccessRequested(machine) {
 }
 
 function getCurrentMachine() {
-  return filteredMachinesList[selectedMachineIndex] || null;
+  return machines[selectedMachineIndex] || null;
 }
 
 function getSelectedMachineInstance(machine) {
@@ -203,89 +112,71 @@ function getSelectedMachineInstance(machine) {
     return null;
   }
 
-  return getMachineInstances(machine).find(function(machineInstance) {
-    return machineInstance.instance_id === selectedMachineInstanceId;
-  }) || null;
+  return (
+    getMachineInstances(machine).find(function (machineInstance) {
+      return machineInstance.instance_id === selectedMachineInstanceId;
+    }) || null
+  );
 }
 
-function shouldDisplayMachineInstance(machine, machineInstance) {
-  if (!machine || !machineInstance) {
-    return false;
-  }
-
-  if (!getSharedAccessRequested(machine)) {
-    return Number(machineInstance.assigned_user_count || 0) === 0;
-  }
-
-  return true;
+function assignedCount(instance) {
+  return Number(instance.assigned_user_count || instance.assigned_users?.length || 0);
 }
 
-function getVisibleMachineInstances(machine) {
-  return getMachineInstances(machine).filter(function(machineInstance) {
-    return shouldDisplayMachineInstance(machine, machineInstance);
-  }).sort(function(firstInstance, secondInstance) {
-    var firstSnapshot = nodeHealth[firstInstance.instance_id];
-    var secondSnapshot = nodeHealth[secondInstance.instance_id];
-    var firstFitness = firstSnapshot && firstSnapshot.fitness_score !== null && firstSnapshot.fitness_score !== undefined
-      ? Number(firstSnapshot.fitness_score)
-      : -1;
-    var secondFitness = secondSnapshot && secondSnapshot.fitness_score !== null && secondSnapshot.fitness_score !== undefined
-      ? Number(secondSnapshot.fitness_score)
-      : -1;
+function unavailableReason(machine, instance) {
+  var snapshot = nodeHealth[instance.instance_id];
+  if (isOfflineSnapshot(snapshot)) return snapshot?.stale ? 'Stale data' : 'Offline';
+  if (!machineSupportsSharing(machine) && !userCanRequestExclusive) return 'Exclusive only';
+  if (instance.has_exclusive_allocation) return 'Exclusive session';
+  if (!getSharedAccessRequested(machine) && assignedCount(instance)) return 'In use';
+  return '';
+}
 
-    if (firstFitness !== secondFitness) {
-      return secondFitness - firstFitness;
-    }
+// Preserve profile order: machineSelect is an index into this user's server-side offers.
+function rankedNodes(machine) {
+  return getMachineInstances(machine)
+    .slice()
+    .sort(function (a, b) {
+      var score = function (instance) {
+        var snapshot = nodeHealth[instance.instance_id];
+        return isOfflineSnapshot(snapshot) ? -1 : Number(snapshot.fitness_score);
+      };
+      return score(b) - score(a) || displayHostname(a).localeCompare(displayHostname(b));
+    });
+}
 
-    return displayHostname(firstInstance).localeCompare(displayHostname(secondInstance));
+function gpuProfile(machine) {
+  var raw = getMachineGpuText(machine);
+  var match = machine.gpu?.length === 1 && raw.match(/^(.+?)\s+(\d+(?:\.\d+)?)\s*(Gi?B)$/i);
+  if (!match) return { model: raw === 'Unavailable' ? machine.codename : raw, capacity: '' };
+  return { model: match[1], capacity: match[2] + ' ' + match[3] };
+}
+
+function percentUsed(used, total) {
+  if (!Number.isFinite(used) || !Number.isFinite(total) || total <= 0 || used < 0 || used > total) {
+    return null;
+  }
+  return (100 * used) / total;
+}
+
+// Use a single device for both VRAM and load, never pool multiple GPUs' memory.
+function gpuReading(snapshot) {
+  if (!Array.isArray(snapshot?.gpus)) return null;
+  var best = null;
+  snapshot.gpus.forEach(function (gpu) {
+    var total = gpu.memory_total_bytes;
+    var used = gpu.memory_used_bytes;
+    var pct = percentUsed(used, total);
+    if (pct === null || (best && total - used <= best.free)) return;
+    best = {
+      index: gpu.index,
+      free: total - used,
+      total: total,
+      freePercent: 100 - pct,
+      load: percentUsed(gpu.utilization_gpu_pct, 100)
+    };
   });
-}
-
-function syncSelectedMachineInstance(machine) {
-  var visibleMachineInstances;
-  if (!machine) {
-    selectedMachineInstanceId = null;
-    expandedHealthInstanceId = null;
-    return;
-  }
-
-  visibleMachineInstances = getVisibleMachineInstances(machine);
-  if (!visibleMachineInstances.length) {
-    selectedMachineInstanceId = null;
-    expandedHealthInstanceId = null;
-    return;
-  }
-
-  if (!visibleMachineInstances.some(function(machineInstance) {
-    return machineInstance.instance_id === selectedMachineInstanceId;
-  })) {
-    selectedMachineInstanceId = null;
-  }
-
-  if (expandedHealthInstanceId && !visibleMachineInstances.some(function(machineInstance) {
-    return machineInstance.instance_id === expandedHealthInstanceId;
-  })) {
-    expandedHealthInstanceId = null;
-  }
-
-  if (!selectedMachineInstanceId && visibleMachineInstances[0]) {
-    selectedMachineInstanceId = visibleMachineInstances[0].instance_id;
-  }
-}
-
-function setSelectedMachineInstance(instanceId) {
-  selectedMachineInstanceId = instanceId || null;
-}
-
-function isMachineInstancePotentiallyUnavailable(machine, machineInstance) {
-  var snapshot = nodeHealth[machineInstance.instance_id];
-  var offline = isOfflineSnapshot(snapshot);
-
-  if (!getSharedAccessRequested(machine)) {
-    return offline;
-  }
-
-  return offline || !!machineInstance.has_exclusive_allocation;
+  return best;
 }
 
 function getSelectedHistoryMetric(instanceId) {

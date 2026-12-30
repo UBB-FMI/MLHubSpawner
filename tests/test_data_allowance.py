@@ -37,10 +37,10 @@ def build_form(email, limits, socket_path="", aliases=None):
 
 
 class AllowanceTests(unittest.TestCase):
-    def test_card_sits_between_gateway_and_launch(self):
+    def test_card_sits_between_wizard_and_session_controls(self):
         page = JupyterFormBuilder().get_html_page([])
-        self.assertLess(page.index('id="sshGatewayCard"'), page.index('id="dataAllowanceCard"'))
-        self.assertLess(page.index('id="dataAllowanceCard"'), page.index('id="launchSummaryCard"'))
+        self.assertLess(page.index('id="launchWizard"'), page.index('id="dataAllowanceCard"'))
+        self.assertLess(page.index('id="dataAllowanceCard"'), page.index('id="openGateway"'))
         card = page.split('id="dataAllowanceCard"', 1)[1].split('</section>', 1)[0]
         self.assertIn('<strong>Main home only:</strong> files may be deleted without warning if you exceed the limit.', card)
         self.assertNotIn('/bigdata', card)

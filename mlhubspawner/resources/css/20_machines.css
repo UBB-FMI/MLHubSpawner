@@ -1,377 +1,608 @@
-.machine-select-native {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
+.mlhub-shell .wizard {
+  padding: 18px 22px;
 }
-
-.machine-card-grid {
+.mlhub-shell .wizard > * + * {
+  margin-top: 18px;
+}
+.mlhub-shell .steps {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
-
-.machine-card {
-  position: relative;
-  padding: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02)),
-    var(--mlhub-card);
-  color: var(--mlhub-text);
-  text-align: left;
-  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
-  cursor: pointer;
+.mlhub-shell .step {
+  justify-content: start;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 8px;
+  padding: 0 0 11px;
+  border-radius: 0;
+  border-bottom: 2px solid var(--track);
 }
-
-.machine-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(255, 148, 71, 0.34);
-  box-shadow: 0 18px 30px rgba(4, 8, 14, 0.28);
+.mlhub-shell .step span {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--raised);
+  font-size: 12px;
 }
-
-.machine-card.is-active {
-  border-color: rgba(255, 148, 71, 0.58);
-  background:
-    linear-gradient(180deg, rgba(255, 122, 26, 0.11), rgba(79, 209, 197, 0.05)),
-    var(--mlhub-card-strong);
-  box-shadow: 0 20px 36px rgba(255, 122, 26, 0.15);
+.mlhub-shell .step span svg {
+  width: 14px;
+  stroke-width: 2.4;
 }
-
-.machine-card-head {
+.mlhub-shell .step.done span {
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 12%, transparent);
+}
+.mlhub-shell .step.here {
+  border-color: var(--accent);
+}
+.mlhub-shell .step.here span {
+  background: var(--accent);
+  color: var(--panel);
+}
+.mlhub-shell .choices {
+  display: grid;
+  gap: 10px;
+}
+.mlhub-shell .profile-choice,
+.mlhub-shell .node-unit {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--raised);
+  min-width: 0;
+}
+.mlhub-shell .profile-choice {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto 17px;
+  gap: 4px 16px;
+  align-items: baseline;
+  padding: 13px 15px;
+  line-height: 1.3;
+}
+.mlhub-shell .profile-choice:hover,
+.mlhub-shell .node-unit:has(.node-choice:hover:not(:disabled)) {
+  border-color: var(--accent);
+}
+.mlhub-shell .profile-icon,
+.mlhub-shell .node-tile {
+  background: color-mix(in srgb, var(--teal) 10%, transparent);
+  color: var(--teal);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+.mlhub-shell .profile-icon {
+  grid-row: 1/3;
+  align-self: center;
+  width: 46px;
+  height: 46px;
+}
+.mlhub-shell .profile-icon svg {
+  width: 28px;
+  height: 28px;
+}
+.mlhub-shell .gpu-model,
+.mlhub-shell .gpu-vram {
+  font-size: 22px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.mlhub-shell .gpu-vram {
+  color: var(--teal);
+  white-space: nowrap;
+  justify-self: end;
+}
+.mlhub-shell .gpu-vram small {
+  font-size: 14px;
+  font-weight: 550;
+  color: inherit;
+}
+.mlhub-shell .profile-spec {
+  display: flex;
+  gap: 3px 16px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 13px;
+}
+.mlhub-shell .profile-count {
+  font-size: 13px;
+  color: var(--muted);
+  justify-self: end;
+}
+.mlhub-shell .profile-choice > svg {
+  grid-column: 4;
+  grid-row: 1/3;
+  align-self: center;
+  color: var(--muted);
+}
+.mlhub-shell .node-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 10px;
+}
+.mlhub-shell .node-choice {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 0.58fr;
+  align-items: center;
+  padding: 13px;
+  width: 100%;
+  gap: 16px;
+  justify-items: start;
+}
+.mlhub-shell .node-choice.chosen {
+  background: transparent !important;
+}
+.mlhub-shell .node-host {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.mlhub-shell .node-host b {
+  font-size: 19px;
+}
+.mlhub-shell .node-host small,
+.mlhub-shell .node-memory,
+.mlhub-shell .node-fit {
+  display: block;
+}
+.mlhub-shell .node-memory {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+}
+.mlhub-shell .node-memory > span,
+.mlhub-shell .node-fit > span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.mlhub-shell .node-fit > span.fine {
+  color: var(--green);
+}
+.mlhub-shell .node-fit > span.warm {
+  color: var(--accent);
+}
+.mlhub-shell .node-fit > span.bad {
+  color: var(--red);
+}
+.mlhub-shell .node-fit > span {
+  display: block;
+}
+.mlhub-shell .node-fit b,
+.mlhub-shell .node-memory b {
+  font-size: 17px;
+}
+.mlhub-shell .node-memory b {
+  color: var(--ink);
+}
+.mlhub-shell .node-memory .metric {
+  color: var(--teal);
+  height: 5px;
+}
+.mlhub-shell .node-fit {
+  text-align: right;
+  justify-self: end;
+}
+.mlhub-shell .node-next .soft {
+  color: var(--panel);
+  background: var(--accent);
+  font-weight: 650;
+  padding: 9px 16px;
+}
+.mlhub-shell .node-next .soft:hover:not(:disabled) {
+  color: var(--panel) !important;
+  filter: brightness(1.09);
+}
+.mlhub-shell .offline .node-choice {
+  grid-template-columns: 1fr;
+}
+.mlhub-shell .contacts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.mlhub-shell .node-unit .contacts {
+  margin: 0 14px;
+  padding-bottom: 10px;
+}
+.mlhub-shell .contacts > div {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.mlhub-shell .holder {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
   align-items: flex-start;
-}
-
-.machine-card-name {
-  margin: 0;
-  font-size: 21px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.machine-card-subtitle {
-  margin-top: 6px;
-  color: #c8d2de;
-  font-size: 14px;
-  line-height: 1.45;
-}
-
-.machine-card-health {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.05);
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.machine-card-health-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.04);
-}
-
-.machine-spec-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-  margin-top: 16px;
-}
-
-.machine-spec {
-  padding: 11px 12px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.04);
-}
-
-.machine-spec-label {
-  display: block;
-  color: var(--mlhub-muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.machine-spec-value {
-  display: block;
-  margin-top: 5px;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.machine-card-badges {
-  display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
+  column-gap: 12px;
 }
-
-.mlhub-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.05);
-  color: #dae2ec;
-  font-size: 12px;
+.mlhub-shell .contacts > .caption,
+.mlhub-shell .holder a {
+  font-size: 13px;
+  line-height: 19px;
+  padding: 4px 0;
+}
+.mlhub-shell .holder a {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.mlhub-shell .holder a:first-child {
+  color: var(--ink);
+  align-items: flex-start;
+  text-align: left;
+}
+.mlhub-shell .holder a svg {
+  color: var(--muted);
+  width: 15px;
+}
+.mlhub-shell .holder .chat-link {
   font-weight: 600;
+  color: var(--teal);
+}
+.mlhub-shell .holder .chat-link svg {
+  color: inherit;
+}
+.mlhub-shell .node-id {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.mlhub-shell .node-id .node-tile {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  padding: 0 12px;
+  min-height: 49px;
+  font-weight: 700;
+  font-size: 22px;
+}
+.mlhub-shell .node-id .node-tile svg {
+  width: 19px;
+  height: 19px;
+}
+.mlhub-shell .node-id h2 {
+  font-size: 21px;
+  line-height: 1.22;
+}
+.mlhub-shell .node-id .caption {
+  margin-top: 3px;
+}
+.mlhub-shell .node-id .caption svg {
+  width: 14px;
+  height: 14px;
+}
+.mlhub-shell .review-actions {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.mlhub-shell .review-actions .action {
+  color: var(--muted);
+  min-height: 24px;
+}
+.mlhub-shell .score-chip .compact {
+  font-size: 13px;
+}
+.mlhub-shell .score-chip b {
+  font-size: 18px;
+}
+.mlhub-shell .violet {
+  color: #b0a7ff;
 }
 
-.mlhub-badge.is-accent {
-  background: rgba(255, 122, 26, 0.12);
-  color: #ffd1b0;
+.mlhub-shell .dials {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 17px;
 }
-
-.mlhub-badge.is-cyan {
-  background: rgba(79, 209, 197, 0.12);
-  color: #b7fff7;
+.mlhub-shell .dial {
+  text-align: center;
 }
+.mlhub-shell .dial > div {
+  position: relative;
+  width: min(100%, 128px);
+  margin: auto;
+}
+.mlhub-shell .dial svg {
+  width: 100%;
+  display: block;
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.mlhub-shell .dial b {
+  position: absolute;
+  inset: auto 0 6px;
+  font-size: 19px;
+}
+.mlhub-shell .dial small {
+  font-weight: 500;
+}
+.mlhub-shell dialog .contacts {
+  gap: 12px;
+}
+@container form (max-width:640px) {
+  .mlhub-shell .wizard {
+    padding: 16px;
+  }
+  .mlhub-shell .profile-choice {
+    grid-template-columns: 36px minmax(0, 1fr) auto 16px;
+    gap: 5px 10px;
+    padding: 12px;
+  }
+  .mlhub-shell .profile-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .mlhub-shell .profile-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+  .mlhub-shell .gpu-model,
+  .mlhub-shell .gpu-vram {
+    font-size: 19px;
+  }
+  .mlhub-shell .profile-spec,
+  .mlhub-shell .profile-count,
+  .mlhub-shell .gpu-vram small {
+    font-size: 12px;
+  }
+  .mlhub-shell .profile-spec {
+    column-gap: 10px;
+  }
+  .mlhub-shell .node-choice {
+    grid-template-columns: 1fr auto;
+    gap: 10px 6px;
+    padding: 12px 0 12px 12px;
+  }
+  .mlhub-shell .node-host {
+    gap: 7px;
+  }
+  .mlhub-shell .node-host b {
+    font-size: 17px;
+  }
+  .mlhub-shell .node-memory {
+    grid-row: 2;
+    grid-column: 1/-1;
+    display: flex;
+    gap: 5px;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .mlhub-shell .node-memory .metric {
+    flex: 1 0 100%;
+  }
+  .mlhub-shell .node-memory small,
+  .mlhub-shell .node-memory > span,
+  .mlhub-shell .node-host small,
+  .mlhub-shell .node-fit small {
+    font-size: 12px;
+  }
+  .mlhub-shell .node-memory b {
+    font-size: 14px;
+  }
+  .mlhub-shell .node-entry {
+    gap: 3px;
+    padding-right: 6px;
+    align-items: flex-start;
+  }
+  .mlhub-shell .node-entry .icon {
+    margin-top: 16px;
+  }
+  .mlhub-shell .node-next .soft {
+    flex: 1;
+    min-width: 120px;
+  }
+  .mlhub-shell .node-next .specs {
+    font-size: 12px;
+    gap: 8px 14px;
+  }
+  .mlhub-shell .contacts {
+    gap: 10px;
+  }
+  .mlhub-shell .node-unit .contacts {
+    margin: 0 12px;
+  }
+  .mlhub-shell .contacts > .caption,
+  .mlhub-shell .holder a {
+    font-size: 12px;
+    padding: 3px 0;
+  }
+  .mlhub-shell .node-id .node-tile {
+    font-size: 19px;
+    min-height: 43px;
+    padding: 0 10px;
+  }
+  .mlhub-shell .node-id .node-tile svg {
+    width: 16px;
+  }
+  .mlhub-shell .node-id h2 {
+    font-size: 18px;
+  }
+  .mlhub-shell .node-id {
+    gap: 10px;
+  }
 
-@media (max-width: 720px) {
-  .machine-card-grid {
-    grid-template-columns: 1fr;
+  .mlhub-shell .support-links {
+    gap: 4px 16px;
+  }
+  .mlhub-shell .support-links a {
+    font-size: 13px;
+  }
+}
+@container form (max-width:450px) {
+  .mlhub-shell .steps {
+    gap: 6px;
+  }
+  .mlhub-shell .step {
+    gap: 5px;
+    font-size: 12px;
+  }
+  .mlhub-shell .step span {
+    width: 19px;
+    height: 19px;
+  }
+  .mlhub-shell .step span svg {
+    width: 12px;
+  }
+  .mlhub-shell .wizard {
+    padding: 14px;
+  }
+  .mlhub-shell .wizard > * + * {
+    margin-top: 14px;
+  }
+  .mlhub-shell .node-id .caption {
+    font-size: 12px;
+  }
+  .mlhub-shell .node-id .node-tile svg {
+    display: none;
+  }
+  .mlhub-shell .node-id .node-tile {
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0 7px;
+    font-size: 17px;
+  }
+  .mlhub-shell .node-id h2 {
+    font-size: 16px;
+  }
+
+  .mlhub-shell .review-actions .action {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .mlhub-shell .dial b {
+    font-size: 14px;
+    bottom: 2px;
+  }
+  .mlhub-shell .dial small,
+  .mlhub-shell .row-spec span,
+  .mlhub-shell .quick-spec {
+    font-size: 12px;
+  }
+  .mlhub-shell .dials {
+    gap: 8px;
+  }
+
+  .mlhub-shell .launch {
+    font-size: 13px;
+  }
+  .mlhub-shell .profile-choice {
+    grid-template-columns: minmax(0, 1fr) auto 16px;
+    gap: 5px 8px;
+    padding: 11px;
+  }
+  .mlhub-shell .profile-choice .profile-icon {
+    display: none;
+  }
+  .mlhub-shell .profile-choice > svg {
+    grid-column: 3;
+  }
+  .mlhub-shell .gpu-model,
+  .mlhub-shell .gpu-vram {
+    font-size: 17px;
+  }
+  .mlhub-shell .profile-spec {
+    grid-column: 1/3;
+    grid-row: 2;
+    padding-right: 52px;
+  }
+  .mlhub-shell .profile-count {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .mlhub-shell .node-entry .icon {
+    width: 26px;
+  }
+  .mlhub-shell .node-memory {
+    gap: 2px 6px;
+  }
+}
+@container form (max-width:355px) {
+  .mlhub-shell .profile-spec,
+  .mlhub-shell .profile-count {
+    font-size: 11px;
+  }
+  .mlhub-shell .profile-choice {
+    padding: 10px 8px;
+    column-gap: 4px;
+  }
+  .mlhub-shell .contacts {
+    gap: 7px;
+  }
+  .mlhub-shell .dial b {
+    font-size: 12px;
+  }
+  .mlhub-shell .dial small {
+    font-size: 11px;
+  }
+
+  .mlhub-shell .review-actions .action {
+    font-size: 11px;
+  }
+  .mlhub-shell .support-links {
+    gap: 3px 12px;
   }
 }
 
-.mlhub-badge.is-muted {
-  color: var(--mlhub-muted);
+[data-bs-theme='light'] .mlhub-shell .violet {
+  color: #6140ba;
 }
-
-.selected-profile-title {
-  margin: 0;
-  font-size: 31px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
-
-.selected-profile-copy {
-  margin-top: 8px;
-  color: #c7d1dd;
-  line-height: 1.55;
-}
-
-.selected-profile-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 18px;
-}
-
-.selected-profile-stat {
-  padding: 16px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.selected-profile-stat-label {
-  display: block;
-  color: var(--mlhub-muted);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.selected-profile-stat-value {
-  display: block;
-  margin-top: 8px;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.storage-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 18px;
-}
-
-.storage-chip {
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  color: #d7e1eb;
-  font-weight: 600;
-}
-
-.session-options {
-  margin-top: 18px;
-  padding: 16px;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(255, 255, 255, 0.03);
-  transition: border-color 150ms ease, background 150ms ease;
-}
-
-.session-options.is-enabled {
-  border-color: rgba(79, 209, 197, 0.28);
-  background: linear-gradient(180deg, rgba(79, 209, 197, 0.08), rgba(255, 255, 255, 0.03));
-}
-
-.session-options.is-disabled {
-  opacity: 0.86;
-}
-
-.share-toggle {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  margin: 0;
-  cursor: pointer;
-}
-
-.share-toggle input {
-  margin-top: 4px;
-  accent-color: var(--mlhub-accent);
-  transform: scale(1.12);
-}
-
-.share-toggle.is-disabled {
-  cursor: default;
-}
-
-.share-toggle-title {
-  display: block;
-  font-size: 17px;
-  font-weight: 800;
-}
-
-.share-toggle-copy {
-  display: block;
-  margin-top: 4px;
-  color: var(--mlhub-muted);
-  line-height: 1.5;
-}
-
-.session-note {
-  margin-top: 14px;
-  padding: 14px 16px;
+.mlhub-shell .mlhub-card {
+  background: var(--panel);
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(255, 255, 255, 0.035);
-  color: #dce5ef;
-  line-height: 1.55;
+  border: 1px solid var(--border);
 }
-
-.session-note strong {
-  color: #fff2e6;
-}
-
-.session-note.is-warning {
-  border-color: rgba(246, 196, 69, 0.2);
-  background: rgba(246, 196, 69, 0.08);
-}
-
-.session-note.is-muted {
-  color: var(--mlhub-muted);
-}
-
-.ssh-gateway-panel {
-  margin-top: 18px;
-  padding: 0;
-  overflow: hidden;
-}
-
-.ssh-gateway-row {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 12px;
-  padding: 16px;
-}
-
-.ssh-gateway-row + .ssh-gateway-row {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.ssh-gateway-row-copy {
-  min-width: 0;
-}
-
-.ssh-gateway-value-block {
-  width: 100%;
-  color: #e9f1f8;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.4;
-  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(11, 18, 24, 0.72);
-  overflow-wrap: anywhere;
-}
-
-.ssh-gateway-password-row {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 12px;
-  width: 100%;
-}
-
-.ssh-gateway-password-box {
-  flex: 1 1 auto;
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  padding: 0 14px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(11, 18, 24, 0.72);
-  color: #f3f7fb;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-  overflow-wrap: anywhere;
-}
-
-.ssh-gateway-toggle {
-  min-width: 88px;
-  min-height: 48px;
-  padding: 0 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  color: #edf3f8;
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
-}
-
-.ssh-gateway-toggle:hover {
-  transform: translateY(-1px);
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-.ssh-gateway-note {
+.mlhub-shell .data-allowance-card {
   margin-top: 14px;
+  padding: 14px 19px;
 }
-
-.ssh-gateway-note a {
-  color: #9dd9ff;
-  text-decoration: underline;
+.mlhub-shell .data-allowance-card .mlhub-card-title {
+  font-size: 17px;
 }
-
+.mlhub-shell .data-allowance-list {
+  font-size: 14px;
+  margin-top: 8px;
+  --allowance-gap: 26px;
+}
+.mlhub-shell .allowance-details summary {
+  top: 14px;
+  right: 13px;
+}
+.mlhub-shell .data-allowance-notice {
+  margin-top: 14px;
+  font-size: 13px;
+}
+.mlhub-shell .auxiliary-readings .allowance-reading,
+.mlhub-shell .allowance-amount {
+  font-size: 13px;
+}
+.mlhub-shell .allowance-home .allowance-amount strong {
+  font-size: 26px;
+}
+[data-bs-theme='light'] .mlhub-shell .data-allowance-notice {
+  color: var(--muted);
+}
+[data-bs-theme='light'] .mlhub-shell .data-allowance-notice strong,
+[data-bs-theme='light'] .mlhub-shell .data-allowance-notice svg {
+  color: var(--accent);
+}
+[data-bs-theme='light'] .mlhub-shell .allowance-reading .within {
+  color: var(--green);
+}
+[data-bs-theme='light'] .mlhub-shell .allowance-reading .near {
+  color: var(--accent);
+}
+[data-bs-theme='light'] .mlhub-shell .allowance-reading .over {
+  color: var(--red);
+}
 .data-allowance-card {
   --allowance-gap: 36px;
   position: relative;
@@ -408,7 +639,7 @@
 
 .data-allowance-list {
   display: grid;
-  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
   align-items: center;
   gap: var(--allowance-gap);
   margin: 14px 0 0;
@@ -486,13 +717,27 @@
   background: #39434d;
 }
 
-.allowance-home progress { height: 8px; }
-.allowance-reading .within { color: #41cc8a; }
-.allowance-reading .near { color: #ff8c39; }
-.allowance-reading .over { color: #ff727f; }
-.allowance-reading progress::-webkit-progress-bar { background: #39434d; }
-.allowance-reading progress::-webkit-progress-value { background: currentColor; }
-.allowance-reading progress::-moz-progress-bar { background: currentColor; }
+.allowance-home progress {
+  height: 8px;
+}
+.allowance-reading .within {
+  color: #41cc8a;
+}
+.allowance-reading .near {
+  color: #ff8c39;
+}
+.allowance-reading .over {
+  color: #ff727f;
+}
+.allowance-reading progress::-webkit-progress-bar {
+  background: #39434d;
+}
+.allowance-reading progress::-webkit-progress-value {
+  background: currentColor;
+}
+.allowance-reading progress::-moz-progress-bar {
+  background: currentColor;
+}
 
 .data-allowance-card .data-allowance-notice {
   display: flex;
@@ -533,7 +778,9 @@
   cursor: pointer;
 }
 
-.allowance-details summary::-webkit-details-marker { display: none; }
+.allowance-details summary::-webkit-details-marker {
+  display: none;
+}
 
 .allowance-details summary:hover,
 .allowance-details summary:focus-visible,
@@ -553,101 +800,48 @@
 }
 
 @container (max-width: 850px) {
-  .data-allowance-card .mlhub-card-title { font-size: 19px; }
-  .data-allowance-list { --allowance-gap: 18px; font-size: 14px; }
-  .allowance-amount, .data-allowance-card .data-allowance-notice { font-size: 13px; }
+  .data-allowance-card .mlhub-card-title {
+    font-size: 19px;
+  }
+  .data-allowance-list {
+    --allowance-gap: 18px;
+    font-size: 14px;
+  }
+  .allowance-amount,
+  .data-allowance-card .data-allowance-notice {
+    font-size: 13px;
+  }
 }
 
 @container (max-width: 590px) {
-  .data-allowance-list { grid-template-columns: minmax(0, 1fr); gap: 14px; font-size: 13px; }
-  .allowance-home .allowance-amount strong { font-size: 24px; }
-  .auxiliary-readings { border: 0; padding: 0; gap: 9px; }
-  .auxiliary-readings progress { display: none; }
-  .data-allowance-card .data-allowance-notice { font-size: 12px; margin-top: 14px; }
+  .data-allowance-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    font-size: 13px;
+  }
+  .allowance-home .allowance-amount strong {
+    font-size: 24px;
+  }
+  .auxiliary-readings {
+    border: 0;
+    padding: 0;
+    gap: 9px;
+  }
+  .auxiliary-readings progress {
+    display: none;
+  }
+  .data-allowance-card .data-allowance-notice {
+    font-size: 12px;
+    margin-top: 14px;
+  }
 }
 
 @media (max-width: 720px) {
-  .data-allowance-card { padding: 13px 16px 14px; }
-  .allowance-details summary { top: 13px; right: 10px; }
-}
-
-.launch-summary-card .health-empty {
-  margin: 0;
-}
-
-.launch-summary-card {
-  margin-top: 22px;
-}
-
-.launch-summary-card.is-populated {
-  border-color: var(--launch-summary-border, rgba(56, 193, 114, 0.28));
-  background:
-    radial-gradient(circle at top right, rgba(255, 255, 255, 0.09), transparent 34%),
-    linear-gradient(180deg, var(--launch-summary-bg-strong, rgba(56, 193, 114, 0.18)), var(--launch-summary-bg-soft, rgba(56, 193, 114, 0.1)));
-  box-shadow: 0 20px 34px var(--launch-summary-shadow, rgba(56, 193, 114, 0.14));
-}
-
-.launch-summary-card .mlhub-card-header {
-  margin-bottom: 14px;
-}
-
-.launch-summary-card .mlhub-card-copy {
-  color: rgba(239, 248, 241, 0.86);
-}
-
-.launch-summary-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.launch-summary-stat {
-  padding: 14px 16px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(10, 17, 28, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
-
-.launch-summary-stat.is-wide {
-  grid-column: span 3;
-}
-
-.launch-summary-stat-label {
-  color: rgba(239, 248, 241, 0.74);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.launch-summary-stat-value {
-  margin-top: 8px;
-  color: #ffffff;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-  text-wrap: balance;
-}
-
-.launch-summary-copy {
-  margin-top: 12px;
-  color: #eff8f1;
-  line-height: 1.55;
-}
-
-@media (max-width: 720px) {
-  .ssh-gateway-password-row {
-    flex-direction: column;
-    align-items: stretch;
+  .data-allowance-card {
+    padding: 13px 16px 14px;
   }
-
-  .launch-summary-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .launch-summary-stat.is-wide {
-    grid-column: auto;
+  .allowance-details summary {
+    top: 13px;
+    right: 10px;
   }
 }

@@ -14,6 +14,25 @@ TODO: Document more about the host setup
 - **Tailored for Machine Learning:**  
   Designed specifically to meet the needs of ML users, allowing seamless integration of powerful compute resources into their JupyterHub experience.
 
+## Guided launch
+
+The spawn form uses the Hub's own Start button. Choose a GPU profile, select
+a node, then review free VRAM, GPU load and system RAM usage before launching.
+The profile lists nominal capacity. Node readings come from the health snapshot.
+When several GPUs are present, Review uses the device with the most free memory.
+Node details retain per-device statistics and history.
+
+Active users are current Hub assignments, not a measure of GPU activity.
+Email and Teams links use the assigned account address. Teams requires the
+address to match the user's Microsoft sign-in. No message is sent automatically.
+
+For TLJH, install the spawner resources and copy
+`deploy/jupyterhub/templates/home.html` to `/opt/tljh/config/mlhub-templates/`.
+Install `deploy/jupyterhub/90-mlhub-home.py` in
+`/opt/tljh/config/jupyterhub_config.d/` and restart only JupyterHub.
+The Home override extends the stock template, including its Start and Stop
+scripts, and defers to the stock page when named servers are enabled.
+
 ## Data allowance
 
 Set the display values alongside `c.MLHubSpawner.remote_hosts` in the Hub configuration:

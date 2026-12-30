@@ -36,7 +36,7 @@
   color: var(--mlhub-muted);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   text-transform: uppercase;
 }
 
@@ -45,13 +45,13 @@
   padding: 0 12px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
-  background: rgba(13, 18, 24, 0.82);
+  background: var(--raised);
   color: var(--mlhub-text);
 }
 
 .node-history-summary {
   margin-top: 12px;
-  color: #d0d8e3;
+  color: var(--mlhub-muted);
   line-height: 1.5;
 }
 
@@ -61,7 +61,8 @@
   padding: 10px;
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.05);
-  background: rgba(5, 10, 18, 0.22);
+  background: #151d25;
+  color: #eef3f8;
 }
 
 .node-history-plot .health-empty {
