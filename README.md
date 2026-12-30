@@ -36,7 +36,9 @@ the Watchdog response. Unset labels fall back to Auxiliary 1 and Auxiliary 2.
 Each spawn form asks Space Watchdog for the authenticated user's stored
 measurements and effective thresholds over the local Unix socket. Auxiliary
 storage is measured per host, not pooled. A relocated home counts on its
-destination. The card is informational and does not change cleanup behavior.
+destination. The card highlights Main home and lists both auxiliary readings
+independently. Open the info icon for scan times and file attribution.
+The card is informational and does not change cleanup behavior.
 
 The socket is optional. If disabled, unavailable, invalid or slower than
 500 ms, the form still works and shows only the configured fallback

@@ -42,12 +42,23 @@ class AllowanceTests(unittest.TestCase):
         self.assertLess(page.index('id="sshGatewayCard"'), page.index('id="dataAllowanceCard"'))
         self.assertLess(page.index('id="dataAllowanceCard"'), page.index('id="launchSummaryCard"'))
         card = page.split('id="dataAllowanceCard"', 1)[1].split('</section>', 1)[0]
-        self.assertIn('<dt>Main home</dt>', card)
-        self.assertIn('<dt>Auxiliary storage</dt>', card)
-        self.assertIn('deleted without warning', card)
-        self.assertIn('This rule does not apply to Auxiliary storage.', card)
+        self.assertIn('<strong>Main home only:</strong> files may be deleted without warning if you exceed the limit.', card)
         self.assertNotIn('/bigdata', card)
         self.assertNotIn('/dataservers/', card)
+
+    def test_home_first_card_keeps_measurement_details_collapsed(self):
+        page = JupyterFormBuilder().get_html_page([])
+        card = page.split('id="dataAllowanceCard"', 1)[1].split('</section>', 1)[0]
+        home, auxiliary = card.split('<dt class="sr-only">Auxiliary storage</dt>')
+        self.assertIn('Main home', home)
+        self.assertIn('id="homeAllowance"', home)
+        self.assertIn('id="auxiliary1Allowance"', auxiliary)
+        self.assertIn('id="auxiliary2Allowance"', auxiliary)
+        visible, details = card.split('<details class="allowance-details">')
+        self.assertIn('deleted without warning', visible)
+        self.assertIn('<summary aria-label="Measurement details"', details)
+        self.assertIn('id="allowanceScanTimes"', details)
+        self.assertIn('moved homes', details)
 
     @unittest.skipUnless(find_spec('jupyterhub'), 'requires the TLJH Python environment')
     def test_only_selected_account_limits_are_in_form_payload(self):

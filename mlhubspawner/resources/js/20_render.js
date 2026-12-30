@@ -626,43 +626,45 @@ function revealSelectableNode(machine) {
   }
 }
 
-function renderAllowanceReading(id, label, reading, fallback) {
-  var container = document.getElementById(id);
-  var limit = reading.limitGiB || fallback;
-  var measured = reading.measured || '';
+function renderAllowanceReading(row) {
+  var container = document.getElementById(row.key + 'Allowance');
+  var reading = row.reading;
   var statuses = {
     stale: 'Scan out of date', failed: 'Scan failed', missing: 'No scan available',
     no_record: 'No usage record'
   };
-  function append(tag, text) {
+  function append(tag, text, className) {
     var child = document.createElement(tag);
     child.textContent = text;
+    child.className = className;
     container.appendChild(child);
     return child;
   }
   container.replaceChildren();
-  if (id !== 'homeAllowance') {
-    append('small', label);
+  if (row.key !== 'home') {
+    append('span', row.label, 'allowance-label');
   }
   if (reading.status !== 'ok' || !Number.isSafeInteger(reading.usedBytes)) {
-    append('span', limit + ' GiB');
-    append('small', (statuses[reading.status] || 'Usage unavailable') +
-      (measured ? ' · Last scan: ' + measured : ''));
+    append('span', row.limit + ' GiB', 'allowance-amount');
+    append('small', statuses[reading.status] || 'Usage unavailable', 'allowance-status');
     return;
   }
   var used = reading.usedBytes / 1073741824;
-  var percent = 100 * used / limit;
-  var amount = used > 0 && used < 0.1 ? '<0.1' : used.toFixed(1);
+  var percent = 100 * used / row.limit;
+  var amount = used > 0 && used < 0.1 ? '<0.1' : String(Number(used.toFixed(1)));
   var rounded = Math.round(percent);
   var percentLabel = percent > 100 && rounded === 100 ? '>100' : String(rounded);
-  append('span', amount + ' / ' + limit + ' GiB (' + percentLabel + '%)');
-  var bar = append('progress', '');
+  var state = percent > 100 ? 'over' : percent >= 80 ? 'near' : 'within';
+  var value = append('span', '', 'allowance-amount');
+  var number = document.createElement('strong');
+  number.textContent = amount;
+  value.append(number, ' / ' + row.limit + ' GiB');
+  append('span', percentLabel + '%', 'allowance-percent ' + state);
+  var bar = append('progress', '', state);
   bar.max = 100;
   bar.value = Math.min(100, percent);
-  bar.className = percent > 100 ? 'over' : percent >= 80 ? 'near' : 'within';
-  bar.setAttribute('aria-label', label);
+  bar.setAttribute('aria-label', row.label);
   bar.setAttribute('aria-valuetext', percentLabel + '% used');
-  append('small', 'Measured ' + measured);
 }
 
 function renderDataAllowance() {
@@ -670,16 +672,36 @@ function renderDataAllowance() {
   var readings = uiContext.dataUsage || {};
   var aliases = uiContext.storageAliases || {};
   var card = document.getElementById('dataAllowanceCard');
-  if (!card || ![readings.home?.limitGiB || fallback.home,
-                 readings.auxiliary1?.limitGiB || fallback.nonHome,
-                 readings.auxiliary2?.limitGiB || fallback.nonHome].every(function(limit) {
-    return Number.isSafeInteger(limit) && limit > 0;
+  function row(key, label, defaultLimit) {
+    var reading = readings[key] || {};
+    return {key: key, label: label, reading: reading, limit: reading.limitGiB || defaultLimit};
+  }
+  var rows = [
+    row('home', 'Main home', fallback.home),
+    row('auxiliary1', aliases.auxiliary1 || 'Auxiliary 1', fallback.nonHome),
+    row('auxiliary2', aliases.auxiliary2 || 'Auxiliary 2', fallback.nonHome)
+  ];
+  if (!card || !rows.every(function(item) {
+    return Number.isSafeInteger(item.limit) && item.limit > 0;
   })) {
     return;
   }
-  renderAllowanceReading('homeAllowance', 'Main home', readings.home || {}, fallback.home);
-  renderAllowanceReading('auxiliary1Allowance', aliases.auxiliary1 || 'Auxiliary 1', readings.auxiliary1 || {}, fallback.nonHome);
-  renderAllowanceReading('auxiliary2Allowance', aliases.auxiliary2 || 'Auxiliary 2', readings.auxiliary2 || {}, fallback.nonHome);
+  rows.forEach(renderAllowanceReading);
+
+  var times = document.getElementById('allowanceScanTimes');
+  var first = rows[0].reading.measured;
+  if (first && rows.every(function(item) { return item.reading.measured === first; })) {
+    times.textContent = 'Measured ' + first;
+  } else {
+    times.replaceChildren();
+    rows.forEach(function(item) {
+      if (item.reading.measured) {
+        var line = document.createElement('div');
+        line.textContent = item.label + ': ' + item.reading.measured;
+        times.appendChild(line);
+      }
+    });
+  }
   card.hidden = false;
 }
 

@@ -373,100 +373,202 @@
 }
 
 .data-allowance-card {
+  --allowance-gap: 36px;
+  position: relative;
+  container-type: inline-size;
   margin-top: 22px;
+  padding: 18px 24px;
+  line-height: 1.4;
 }
 
 .data-allowance-card[hidden] {
   display: none !important;
 }
 
+.data-allowance-card .mlhub-card-title {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding-right: 36px;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+.data-allowance-card svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .data-allowance-list {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: 22px;
-  margin: 18px 0 0;
-}
-
-.data-allowance-list > div {
-  display: flex;
-  flex-direction: column;
-  border-left: 3px solid var(--mlhub-accent);
-  padding-left: 14px;
-}
-
-.data-allowance-list dt,
-.data-allowance-list small {
-  color: var(--mlhub-muted);
-  font-size: 14px;
-  font-weight: 500;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  align-items: center;
+  gap: var(--allowance-gap);
+  margin: 14px 0 0;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .data-allowance-list dd {
-  flex: 1;
-  margin: 5px 0 0;
-  color: var(--mlhub-text);
-  font-size: 19px;
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+.allowance-home dt,
+.allowance-label {
+  font-weight: 550;
+}
+
+.allowance-home dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
 
 .auxiliary-readings {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
+  gap: 13px;
+  border-left: 1px solid var(--mlhub-border);
+  padding-left: var(--allowance-gap);
 }
 
 .allowance-reading {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 7px;
-  overflow-wrap: anywhere;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(3em, max-content);
+  gap: 5px 8px;
+  align-items: baseline;
+}
+
+.allowance-home .allowance-reading {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.allowance-amount,
+.allowance-status {
+  color: var(--mlhub-muted);
+  font-size: 15px;
+}
+
+.allowance-amount strong {
+  color: var(--mlhub-text);
+  font-weight: 600;
+}
+
+.allowance-home .allowance-amount strong {
+  font-size: 28px;
+}
+
+.allowance-percent {
+  font-weight: 650;
+  text-align: right;
+}
+
+.allowance-status {
+  grid-column: 1 / -1;
+  font-size: 13px;
 }
 
 .allowance-reading progress {
+  grid-column: 1 / -1;
   appearance: none;
   border: none;
   border-radius: 6px;
   overflow: hidden;
   width: 100%;
-  height: 8px;
+  height: 4px;
   background: #39434d;
-  color: var(--mlhub-good);
 }
 
-.allowance-reading progress.near { color: var(--mlhub-accent); }
-.allowance-reading progress.over { color: #ff6b73; }
+.allowance-home progress { height: 8px; }
+.allowance-reading .within { color: #41cc8a; }
+.allowance-reading .near { color: #ff8c39; }
+.allowance-reading .over { color: #ff727f; }
 .allowance-reading progress::-webkit-progress-bar { background: #39434d; }
 .allowance-reading progress::-webkit-progress-value { background: currentColor; }
 .allowance-reading progress::-moz-progress-bar { background: currentColor; }
 
-.data-allowance-card .data-allowance-attribution {
-  margin-top: 16px;
-  color: var(--mlhub-muted);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-@media (max-width: 880px) {
-  .data-allowance-list { grid-template-columns: 1fr; }
-}
-
-@media (max-width: 610px) {
-  .auxiliary-readings { grid-template-columns: 1fr; gap: 16px; }
-}
-
 .data-allowance-card .data-allowance-notice {
+  display: flex;
+  gap: 7px;
   margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--mlhub-border);
-  color: var(--mlhub-text);
-  font-size: 15px;
-  line-height: 1.55;
+  color: #c3ceda;
+  font-size: 14px;
+}
+
+.data-allowance-notice svg {
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  color: #ffab66;
 }
 
 .data-allowance-notice strong {
-  color: #ffbc8f;
+  color: #ffc18d;
+  font-weight: 600;
+}
+
+.allowance-details {
+  color: var(--mlhub-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.allowance-details summary {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.allowance-details summary::-webkit-details-marker { display: none; }
+
+.allowance-details summary:hover,
+.allowance-details summary:focus-visible,
+.allowance-details[open] summary {
+  color: #ffb078;
+  background: var(--mlhub-accent-soft);
+}
+
+.allowance-details[open] {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mlhub-border);
+}
+
+#allowanceScanTimes:not(:empty) {
+  margin-bottom: 6px;
+}
+
+@container (max-width: 850px) {
+  .data-allowance-card .mlhub-card-title { font-size: 19px; }
+  .data-allowance-list { --allowance-gap: 18px; font-size: 14px; }
+  .allowance-amount, .data-allowance-card .data-allowance-notice { font-size: 13px; }
+}
+
+@container (max-width: 590px) {
+  .data-allowance-list { grid-template-columns: minmax(0, 1fr); gap: 14px; font-size: 13px; }
+  .allowance-home .allowance-amount strong { font-size: 24px; }
+  .auxiliary-readings { border: 0; padding: 0; gap: 9px; }
+  .auxiliary-readings progress { display: none; }
+  .data-allowance-card .data-allowance-notice { font-size: 12px; margin-top: 14px; }
+}
+
+@media (max-width: 720px) {
+  .data-allowance-card { padding: 13px 16px 14px; }
+  .allowance-details summary { top: 13px; right: 10px; }
 }
 
 .launch-summary-card .health-empty {
