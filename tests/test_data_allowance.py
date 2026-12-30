@@ -1,3 +1,4 @@
+import asyncio
 import json
 import re
 import unittest
@@ -14,10 +15,12 @@ class FormFixture(SimpleNamespace):
     _machine_manager.get_available_types.return_value = []
 
 
-def build_form(email, limits):
+def build_form(email, limits, socket_path=""):
     from mlhubspawner.mlhubspawner import MLHubSpawner
 
     spawner = FormFixture(
+        user=SimpleNamespace(name=email),
+        data_usage_socket=socket_path,
         user_privilege_level=get_privilege(email),
         user_safe_username="fixture",
         user_unique_identifier=email,
@@ -29,7 +32,7 @@ def build_form(email, limits):
         data_allowance_gib=limits,
     )
     spawner.ssh_gateway_controller.build_ui_context.return_value = {}
-    return MLHubSpawner._build_options_form(spawner)
+    return asyncio.run(MLHubSpawner._build_options_form(spawner))
 
 
 class AllowanceTests(unittest.TestCase):

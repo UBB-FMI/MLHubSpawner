@@ -62,13 +62,17 @@
     <dl class="data-allowance-list">
       <div>
         <dt>Main home</dt>
-        <dd id="homeAllowance"></dd>
+        <dd id="homeAllowance" class="allowance-reading"></dd>
       </div>
       <div>
         <dt>Auxiliary storage</dt>
-        <dd><span id="nonHomeAllowance"></span> <small>per storage</small></dd>
+        <dd class="auxiliary-readings">
+          <div id="auxiliary1Allowance" class="allowance-reading"></div>
+          <div id="auxiliary2Allowance" class="allowance-reading"></div>
+        </dd>
       </div>
     </dl>
+    <p class="data-allowance-attribution">Usage is counted where your files are stored. A relocated home counts toward its destination storage.</p>
     <p class="data-allowance-notice">If you exceed your Main home allowance, files there may be <strong>deleted without warning</strong>. This rule does not apply to Auxiliary storage.</p>
   </section>
   <div id="launchSummaryCard" class="mlhub-card launch-summary-card"></div>

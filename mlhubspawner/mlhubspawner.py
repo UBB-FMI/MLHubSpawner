@@ -16,6 +16,7 @@ from .node_health_monitor import NodeHealthMonitor
 from .notebook_manager import NotebookManager
 from .ssh_gateway_controller import SSHGatewayController
 from .user_manager import UserManager
+from .usage_client import fetch_usage
 
 # Python imports
 import time
@@ -30,6 +31,7 @@ class MLHubSpawner(Spawner):
         value_trait=Dict(value_trait=Integer(min=1)),
         help="Displayed home and per-storage non-home allowances in GiB by account type.",
     ).tag(config=True)
+    data_usage_socket = Unicode("", help="Local Space Watchdog socket for stored usage.").tag(config=True)
     ldap_uri = Unicode("ldap://172.30.0.56", help="LDAP server URI used for notebook user provisioning.").tag(config=True)
     ldap_base_dn = Unicode("dc=mlhub,dc=fmi", help="LDAP base DN for MLHub user provisioning.").tag(config=True)
     ldap_users_dn = Unicode("ou=Users,dc=mlhub,dc=fmi", help="LDAP subtree where MLHub user entries are stored.").tag(config=True)
@@ -360,7 +362,8 @@ class MLHubSpawner(Spawner):
     #==== FORM DATA ====
 
     # Build a fresh HTML snippet for the spawn page request.
-    def _build_options_form(self):
+    async def _build_options_form(self):
+        usage = await fetch_usage(self.data_usage_socket, self.user.name)
         available_remote_hosts = self.__class__._machine_manager.get_available_types(self.user_privilege_level)
         self.ssh_gateway_controller.generate_password(self.user_safe_username)
 
@@ -380,6 +383,7 @@ class MLHubSpawner(Spawner):
                 "canRequestExclusive": self.user_privilege_level >= 1,
                 "dataAllowanceGiB": {"home": allowance.get("home"),
                                      "nonHome": allowance.get("non_home")},
+                "dataUsage": usage,
                 "sshGateway": self.ssh_gateway_controller.build_ui_context(self.user_safe_username),
             },
             nodeHealthHistory=self.get_node_health_snapshot_history_payloads(),

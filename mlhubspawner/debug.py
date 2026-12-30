@@ -1,5 +1,7 @@
 #!/usr/bin/env python
 
+import asyncio
+
 from traitlets.config import Configurable, Config
 from traitlets import List, Instance, TraitError
 from .remote_hosts.remote_ml_host import RemoteMLHost
@@ -45,4 +47,4 @@ if __name__ == "__main__":
 
     # Check what remote_hosts is set to:
     #print("remote_hosts:", spawner.debug())
-    print("Options form:", spawner._build_options_form())
+    print("Options form:", asyncio.run(spawner._build_options_form()))

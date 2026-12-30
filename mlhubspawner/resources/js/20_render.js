@@ -626,15 +626,59 @@ function revealSelectableNode(machine) {
   }
 }
 
-function renderDataAllowance() {
-  var allowance = uiContext.dataAllowanceGiB || {};
-  var card = document.getElementById('dataAllowanceCard');
-  if (!card || !Number.isSafeInteger(allowance.home) || allowance.home < 1 ||
-      !Number.isSafeInteger(allowance.nonHome) || allowance.nonHome < 1) {
+function renderAllowanceReading(id, label, reading, fallback) {
+  var container = document.getElementById(id);
+  var limit = reading.limitGiB || fallback;
+  var measured = reading.measured || '';
+  var statuses = {
+    stale: 'Scan out of date', failed: 'Scan failed', missing: 'No scan available',
+    no_record: 'No usage record'
+  };
+  function append(tag, text) {
+    var child = document.createElement(tag);
+    child.textContent = text;
+    container.appendChild(child);
+    return child;
+  }
+  container.replaceChildren();
+  if (id !== 'homeAllowance') {
+    append('small', label);
+  }
+  if (reading.status !== 'ok' || !Number.isSafeInteger(reading.usedBytes)) {
+    append('span', limit + ' GiB');
+    append('small', (statuses[reading.status] || 'Usage unavailable') +
+      (measured ? ' · Last scan: ' + measured : ''));
     return;
   }
-  document.getElementById('homeAllowance').textContent = allowance.home + ' GiB';
-  document.getElementById('nonHomeAllowance').textContent = allowance.nonHome + ' GiB';
+  var used = reading.usedBytes / 1073741824;
+  var percent = 100 * used / limit;
+  var amount = used > 0 && used < 0.1 ? '<0.1' : used.toFixed(1);
+  var rounded = Math.round(percent);
+  var percentLabel = percent > 100 && rounded === 100 ? '>100' : String(rounded);
+  append('span', amount + ' / ' + limit + ' GiB (' + percentLabel + '%)');
+  var bar = append('progress', '');
+  bar.max = 100;
+  bar.value = Math.min(100, percent);
+  bar.className = percent > 100 ? 'over' : percent >= 80 ? 'near' : 'within';
+  bar.setAttribute('aria-label', label);
+  bar.setAttribute('aria-valuetext', percentLabel + '% used');
+  append('small', 'Measured ' + measured);
+}
+
+function renderDataAllowance() {
+  var fallback = uiContext.dataAllowanceGiB || {};
+  var readings = uiContext.dataUsage || {};
+  var card = document.getElementById('dataAllowanceCard');
+  if (!card || ![readings.home?.limitGiB || fallback.home,
+                 readings.auxiliary1?.limitGiB || fallback.nonHome,
+                 readings.auxiliary2?.limitGiB || fallback.nonHome].every(function(limit) {
+    return Number.isSafeInteger(limit) && limit > 0;
+  })) {
+    return;
+  }
+  renderAllowanceReading('homeAllowance', 'Main home', readings.home || {}, fallback.home);
+  renderAllowanceReading('auxiliary1Allowance', 'Auxiliary 1', readings.auxiliary1 || {}, fallback.nonHome);
+  renderAllowanceReading('auxiliary2Allowance', 'Auxiliary 2', readings.auxiliary2 || {}, fallback.nonHome);
   card.hidden = false;
 }
 

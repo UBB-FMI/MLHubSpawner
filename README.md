@@ -23,12 +23,19 @@ c.MLHubSpawner.data_allowance_gib = {
     "student": {"home": 30, "non_home": 100},
     "staff": {"home": 50, "non_home": 500},
 }
+c.MLHubSpawner.data_usage_socket = "/run/spacewatchdog-usage.sock"
 ```
 
-The spawn form shows only the signed-in account type's values. Non-home
-allowances apply separately to each storage. This is informational; configure
-the corresponding daily warnings separately in Space Watchdog. Without both
-values for the selected type the card stays hidden.
+Each spawn form asks Space Watchdog for the authenticated user's stored
+measurements and effective thresholds over the local Unix socket. Auxiliary
+storage is measured per host, not pooled. A relocated home counts on its
+destination. The card is informational and does not change cleanup behavior.
+
+The socket is optional. If disabled, unavailable, invalid or slower than
+500 ms, the form still works and shows only the configured fallback
+allowances with unavailable usage. With neither measurements nor valid
+fallback limits the card stays hidden. Never pass an identity from form
+data, or expose the lookup over HTTP.
 
 ## License
 
