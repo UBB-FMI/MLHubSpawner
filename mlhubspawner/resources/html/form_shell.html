@@ -57,6 +57,20 @@
   </div>
 
   <div id="sshGatewayCard" class="mlhub-card ssh-gateway-card"></div>
+  <section id="dataAllowanceCard" class="mlhub-card data-allowance-card" aria-labelledby="dataAllowanceTitle" hidden>
+    <h3 id="dataAllowanceTitle" class="mlhub-card-title">Your data allowance</h3>
+    <dl class="data-allowance-list">
+      <div>
+        <dt>Main home</dt>
+        <dd id="homeAllowance"></dd>
+      </div>
+      <div>
+        <dt>Auxiliary storage</dt>
+        <dd><span id="nonHomeAllowance"></span> <small>per storage</small></dd>
+      </div>
+    </dl>
+    <p class="data-allowance-notice">If you exceed your Main home allowance, files there may be <strong>deleted without warning</strong>. This rule does not apply to Auxiliary storage.</p>
+  </section>
   <div id="launchSummaryCard" class="mlhub-card launch-summary-card"></div>
 </div>
 

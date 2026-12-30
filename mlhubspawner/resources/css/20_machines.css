@@ -372,6 +372,54 @@
   text-decoration: underline;
 }
 
+.data-allowance-card {
+  margin-top: 22px;
+}
+
+.data-allowance-card[hidden] {
+  display: none !important;
+}
+
+.data-allowance-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 18px;
+  margin: 18px 0 0;
+}
+
+.data-allowance-list > div {
+  border-left: 3px solid var(--mlhub-accent);
+  padding-left: 14px;
+}
+
+.data-allowance-list dt,
+.data-allowance-list small {
+  color: var(--mlhub-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.data-allowance-list dd {
+  margin: 5px 0 0;
+  color: var(--mlhub-text);
+  font-size: 22px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-allowance-card .data-allowance-notice {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--mlhub-border);
+  color: var(--mlhub-text);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.data-allowance-notice strong {
+  color: #ffbc8f;
+}
+
 .launch-summary-card .health-empty {
   margin: 0;
 }

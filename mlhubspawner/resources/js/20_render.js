@@ -626,10 +626,23 @@ function revealSelectableNode(machine) {
   }
 }
 
+function renderDataAllowance() {
+  var allowance = uiContext.dataAllowanceGiB || {};
+  var card = document.getElementById('dataAllowanceCard');
+  if (!card || !Number.isSafeInteger(allowance.home) || allowance.home < 1 ||
+      !Number.isSafeInteger(allowance.nonHome) || allowance.nonHome < 1) {
+    return;
+  }
+  document.getElementById('homeAllowance').textContent = allowance.home + ' GiB';
+  document.getElementById('nonHomeAllowance').textContent = allowance.nonHome + ' GiB';
+  card.hidden = false;
+}
+
 function initializeMachineForm() {
   var hostForm;
   populateMachineOptions();
   renderSshGatewayCard();
+  renderDataAllowance();
 
   hostForm = document.getElementById('machineSelect').form;
   if (hostForm) {

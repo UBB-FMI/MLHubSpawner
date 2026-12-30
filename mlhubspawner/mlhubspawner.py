@@ -1,6 +1,6 @@
 
 # JupyterHub imports
-from traitlets import Integer, List, Unicode
+from traitlets import Dict, Integer, List, Unicode
 from jupyterhub.spawner import Spawner
 
 # Local imports
@@ -26,6 +26,10 @@ class MLHubSpawner(Spawner):
 
     # Remote hosts read from the configuration file. This is initialized per-instance!!
     remote_hosts = List(DictionaryInstanceParser(RemoteMLHost), help="Possible remote hosts from which to choose remote_host.", config=True)
+    data_allowance_gib = Dict(
+        value_trait=Dict(value_trait=Integer(min=1)),
+        help="Displayed home and per-storage non-home allowances in GiB by account type.",
+    ).tag(config=True)
     ldap_uri = Unicode("ldap://172.30.0.56", help="LDAP server URI used for notebook user provisioning.").tag(config=True)
     ldap_base_dn = Unicode("dc=mlhub,dc=fmi", help="LDAP base DN for MLHub user provisioning.").tag(config=True)
     ldap_users_dn = Unicode("ou=Users,dc=mlhub,dc=fmi", help="LDAP subtree where MLHub user entries are stored.").tag(config=True)
@@ -367,11 +371,15 @@ class MLHubSpawner(Spawner):
             for iterated_host in available_remote_hosts
         ]
 
+        account_type = "staff" if self.user_privilege_level >= 1 else "student"
+        allowance = self.data_allowance_gib.get(account_type, {})
         return self.form_builder.get_html_page(
             available_remote_hosts_dictionary,
             nodeHealthSnapshots=self.get_node_health_snapshot_payloads(),
             uiContext={
                 "canRequestExclusive": self.user_privilege_level >= 1,
+                "dataAllowanceGiB": {"home": allowance.get("home"),
+                                     "nonHome": allowance.get("non_home")},
                 "sshGateway": self.ssh_gateway_controller.build_ui_context(self.user_safe_username),
             },
             nodeHealthHistory=self.get_node_health_snapshot_history_payloads(),

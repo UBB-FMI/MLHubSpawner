@@ -1,0 +1,57 @@
+import json
+import re
+import unittest
+from importlib.util import find_spec
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+from mlhubspawner.account_manager import get_privilege
+from mlhubspawner.form_builder import JupyterFormBuilder
+
+
+class FormFixture(SimpleNamespace):
+    _machine_manager = Mock()
+    _machine_manager.get_available_types.return_value = []
+
+
+def build_form(email, limits):
+    from mlhubspawner.mlhubspawner import MLHubSpawner
+
+    spawner = FormFixture(
+        user_privilege_level=get_privilege(email),
+        user_safe_username="fixture",
+        user_unique_identifier=email,
+        ssh_gateway_controller=Mock(),
+        machine_offers={},
+        form_builder=JupyterFormBuilder(),
+        get_node_health_snapshot_payloads=dict,
+        get_node_health_snapshot_history_payloads=dict,
+        data_allowance_gib=limits,
+    )
+    spawner.ssh_gateway_controller.build_ui_context.return_value = {}
+    return MLHubSpawner._build_options_form(spawner)
+
+
+class AllowanceTests(unittest.TestCase):
+    def test_card_sits_between_gateway_and_launch(self):
+        page = JupyterFormBuilder().get_html_page([])
+        self.assertLess(page.index('id="sshGatewayCard"'), page.index('id="dataAllowanceCard"'))
+        self.assertLess(page.index('id="dataAllowanceCard"'), page.index('id="launchSummaryCard"'))
+        card = page.split('id="dataAllowanceCard"', 1)[1].split('</section>', 1)[0]
+        self.assertIn('<dt>Main home</dt>', card)
+        self.assertIn('<dt>Auxiliary storage</dt>', card)
+        self.assertIn('deleted without warning', card)
+        self.assertIn('This rule does not apply to Auxiliary storage.', card)
+        self.assertNotIn('/bigdata', card)
+        self.assertNotIn('/dataservers/', card)
+
+    @unittest.skipUnless(find_spec('jupyterhub'), 'requires the TLJH Python environment')
+    def test_only_selected_account_limits_are_in_form_payload(self):
+        limits = {'student': {'home': 31, 'non_home': 101},
+                  'staff': {'home': 51, 'non_home': 501}}
+        for email, home, other in [('a@STUD.UBBCLUJ.RO', 31, 101),
+                                   ('b@ubbcluj.ro', 51, 501)]:
+            page = build_form(email, limits)
+            payload = json.loads(re.search(r'var formPayload = (.+);', page).group(1))
+            self.assertEqual(payload['uiContext']['dataAllowanceGiB'],
+                             {'home': home, 'nonHome': other})
