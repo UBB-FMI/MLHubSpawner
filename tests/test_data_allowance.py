@@ -15,12 +15,13 @@ class FormFixture(SimpleNamespace):
     _machine_manager.get_available_types.return_value = []
 
 
-def build_form(email, limits, socket_path=""):
+def build_form(email, limits, socket_path="", aliases=None):
     from mlhubspawner.mlhubspawner import MLHubSpawner
 
     spawner = FormFixture(
         user=SimpleNamespace(name=email),
         data_usage_socket=socket_path,
+        storage_aliases=aliases or {},
         user_privilege_level=get_privilege(email),
         user_safe_username="fixture",
         user_unique_identifier=email,
@@ -58,3 +59,13 @@ class AllowanceTests(unittest.TestCase):
             payload = json.loads(re.search(r'var formPayload = (.+);', page).group(1))
             self.assertEqual(payload['uiContext']['dataAllowanceGiB'],
                              {'home': home, 'nonHome': other})
+
+    @unittest.skipUnless(find_spec('jupyterhub'), 'requires the TLJH Python environment')
+    def test_auxiliary_names_come_from_hub_even_without_measurements(self):
+        names = {'storage-59': 'New and Reliable', 'storage-58': ' Old and Brittle ',
+                 'storage-53': 'Do not rename home', 'unrelated': 'Private name'}
+        page = build_form('a@stud.ubbcluj.ro', {}, aliases=names)
+        context = json.loads(re.search(r'var formPayload = (.+);', page).group(1))['uiContext']
+        self.assertEqual(context['dataUsage'], {})
+        self.assertEqual(context['storageAliases'], {'auxiliary1': 'Old and Brittle',
+                                                     'auxiliary2': 'New and Reliable'})

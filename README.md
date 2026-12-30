@@ -24,7 +24,14 @@ c.MLHubSpawner.data_allowance_gib = {
     "staff": {"home": 50, "non_home": 500},
 }
 c.MLHubSpawner.data_usage_socket = "/run/spacewatchdog-usage.sock"
+c.MLHubSpawner.storage_aliases = {
+    "storage-58": "Old and Brittle",
+    "storage-59": "New and Reliable",
+}
 ```
+
+MLHub sets the auxiliary labels by stable storage ID, independently of
+the Watchdog response. Unset labels fall back to Auxiliary 1 and Auxiliary 2.
 
 Each spawn form asks Space Watchdog for the authenticated user's stored
 measurements and effective thresholds over the local Unix socket. Auxiliary

@@ -668,6 +668,7 @@ function renderAllowanceReading(id, label, reading, fallback) {
 function renderDataAllowance() {
   var fallback = uiContext.dataAllowanceGiB || {};
   var readings = uiContext.dataUsage || {};
+  var aliases = uiContext.storageAliases || {};
   var card = document.getElementById('dataAllowanceCard');
   if (!card || ![readings.home?.limitGiB || fallback.home,
                  readings.auxiliary1?.limitGiB || fallback.nonHome,
@@ -677,8 +678,8 @@ function renderDataAllowance() {
     return;
   }
   renderAllowanceReading('homeAllowance', 'Main home', readings.home || {}, fallback.home);
-  renderAllowanceReading('auxiliary1Allowance', 'Auxiliary 1', readings.auxiliary1 || {}, fallback.nonHome);
-  renderAllowanceReading('auxiliary2Allowance', 'Auxiliary 2', readings.auxiliary2 || {}, fallback.nonHome);
+  renderAllowanceReading('auxiliary1Allowance', aliases.auxiliary1 || 'Auxiliary 1', readings.auxiliary1 || {}, fallback.nonHome);
+  renderAllowanceReading('auxiliary2Allowance', aliases.auxiliary2 || 'Auxiliary 2', readings.auxiliary2 || {}, fallback.nonHome);
   card.hidden = false;
 }
 

@@ -16,7 +16,7 @@ from .node_health_monitor import NodeHealthMonitor
 from .notebook_manager import NotebookManager
 from .ssh_gateway_controller import SSHGatewayController
 from .user_manager import UserManager
-from .usage_client import fetch_usage
+from .usage_client import HOSTS as USAGE_HOSTS, fetch_usage
 
 # Python imports
 import time
@@ -32,6 +32,10 @@ class MLHubSpawner(Spawner):
         help="Displayed home and per-storage non-home allowances in GiB by account type.",
     ).tag(config=True)
     data_usage_socket = Unicode("", help="Local Space Watchdog socket for stored usage.").tag(config=True)
+    storage_aliases = Dict(
+        value_trait=Unicode(),
+        help="Public auxiliary storage labels keyed by stable storage ID.",
+    ).tag(config=True)
     ldap_uri = Unicode("ldap://172.30.0.56", help="LDAP server URI used for notebook user provisioning.").tag(config=True)
     ldap_base_dn = Unicode("dc=mlhub,dc=fmi", help="LDAP base DN for MLHub user provisioning.").tag(config=True)
     ldap_users_dn = Unicode("ou=Users,dc=mlhub,dc=fmi", help="LDAP subtree where MLHub user entries are stored.").tag(config=True)
@@ -384,6 +388,11 @@ class MLHubSpawner(Spawner):
                 "dataAllowanceGiB": {"home": allowance.get("home"),
                                      "nonHome": allowance.get("non_home")},
                 "dataUsage": usage,
+                "storageAliases": {
+                    slot: self.storage_aliases[host].strip()
+                    for host, slot in USAGE_HOSTS.items()
+                    if slot != "home" and host in self.storage_aliases
+                },
                 "sshGateway": self.ssh_gateway_controller.build_ui_context(self.user_safe_username),
             },
             nodeHealthHistory=self.get_node_health_snapshot_history_payloads(),
